@@ -2,6 +2,8 @@
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 
+namespace RetroGames.WebApi.Controllers;
+
 [ApiController]
 [Route("api/[controller]")]
 public class PlataformaController : ControllerBase
