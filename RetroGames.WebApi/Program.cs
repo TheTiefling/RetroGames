@@ -1,23 +1,31 @@
+﻿using DotNetEnv;
+using RetroGames.WebApi.Configurations;
+using RetroGames.WebApi.Middlewares;
+
+Env.TraversePath().Load();
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__Default") 
+                       ?? throw new InvalidOperationException("Connection string não encontrada no .env");
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
+InjecaoDependenciaConfig.RegistrarServicos(builder.Services, connectionString);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
 app.UseAuthorization();
-
 app.MapControllers();
 
 app.Run();

@@ -1,4 +1,4 @@
-@RetroGames.WebApi_HostAddress = http://localhost:5129
+@RetroGames.WebApi_HostAddress = http://localhost:5064
 
 GET {{RetroGames.WebApi_HostAddress}}/weatherforecast/
 Accept: application/json
