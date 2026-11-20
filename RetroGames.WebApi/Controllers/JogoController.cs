@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Mappers;
@@ -57,4 +58,57 @@ public class JogoController : ControllerBase
             )
         );
     }
-}
+
+    [Authorize(Policy = "Administrador")]
+    [HttpPost]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
+        InserirAsync(InserirJogoRequestApiModel request)
+    {
+        var criado = await _service.InserirAsync(
+            request.ParaModel(),
+            request.IdsGeneros
+        );
+
+        var detalhe = await _service.BuscarPorIdAsync(criado.Id);
+
+        var resposta = new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(
+            detalhe.ParaDetalheResponse()
+        );
+
+        return CreatedAtAction(
+            nameof(BuscarPorIdAsync),
+            new { id = criado.Id },
+            resposta
+        );
+    }
+
+    [Authorize(Policy = "Administrador")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
+        AlterarAsync(int id, AlterarJogoRequestApiModel request)
+    {
+        var alterado = await _service.AlterarAsync(
+            request.ParaModel(id),
+            request.IdsGeneros
+        );
+
+        var detalhe = await _service.BuscarPorIdAsync(alterado.Id);
+
+        return Ok(
+            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(
+                detalhe.ParaDetalheResponse()
+            )
+        );
+    }
+
+    [Authorize(Policy = "Administrador")]
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>>
+        DesativarAsync(int id)
+    {
+        await _service.DesativarAsync(id);
+
+        return Ok(
+            new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code)
+        );
+    }}
