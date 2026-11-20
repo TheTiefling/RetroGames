@@ -1,9 +1,6 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Diagnostics;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
-using System.Text.Json;
 
 namespace RetroGames.WebApi.Middlewares;
 
@@ -16,37 +13,34 @@ public class GlobalExceptionHandler : IExceptionHandler
         _logger = logger;
     }
 
-    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    public async ValueTask<bool> TryHandleAsync(
+        HttpContext httpContext,
+        Exception exception,
+        CancellationToken cancellationToken)
     {
         if (exception is BusinessRuleException businessEx)
         {
             httpContext.Response.StatusCode = (int)businessEx.Erro.Status;
-            httpContext.Response.ContentType = "application/json";
 
-            var response = new RetroGamesResponseApiModel<object>
-            {
-                Code = businessEx.Erro.Code.ToString(),
-                Message = businessEx.Message,
-                Data = null
-            };
+            var resposta = new RetroGamesResponseApiModel(
+                businessEx.Erro.Code,
+                businessEx.Message
+            );
 
-            await httpContext.Response.WriteAsync(JsonSerializer.Serialize(response), cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync(resposta, cancellationToken);
             return true;
         }
 
         _logger.LogError(exception, "Erro interno não tratado: {Message}", exception.Message);
 
         httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
-        httpContext.Response.ContentType = "application/json";
 
-        var genericResponse = new RetroGamesResponseApiModel<object>
-        {
-            Code = ResponseCodes.ERRO,
-            Message = "Ocorreu um erro interno no servidor.",
-            Data = null
-        };
+        var respostaGenerica = new RetroGamesResponseApiModel(
+            ResponseCodes.ERRO.Code,
+            ResponseCodes.ERRO.DefaultMessage
+        );
 
-        await httpContext.Response.WriteAsync(JsonSerializer.Serialize(genericResponse), cancellationToken);
+        await httpContext.Response.WriteAsJsonAsync(respostaGenerica, cancellationToken);
         return true;
     }
 }
