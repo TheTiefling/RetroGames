@@ -5,3 +5,7 @@ node_modules/
 .vs/
 *.user
 *.suo
+
+# Front-end React
+retrogames.web/node_modules/
+retrogames.web/dist/
