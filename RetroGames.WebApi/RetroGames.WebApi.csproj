@@ -8,14 +8,16 @@
 
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RetroGames.Model\RetroGames.Model.csproj" />
     <ProjectReference Include="..\RetroGames.Repository\RetroGames.Repository.csproj" />
-    <ProjectReference Include="..\RetroGames.Services\RetroGames.Services.csproj" />
     <ProjectReference Include="..\RetroGames.WebApi.ApiModels\RetroGames.WebApi.ApiModels.csproj" />
+    <ProjectReference Include="..\RetroGames.Services\RetroGames.Services.csproj" />
   </ItemGroup>
 
 </Project>

@@ -7,9 +7,12 @@ namespace RetroGames.WebApi.Configurations;
 
 public static class InjecaoDependenciaConfig
 {
-    public static void RegistrarServicos(IServiceCollection services, string connectionString)
+    public static IServiceCollection AddRepositorios(
+        this IServiceCollection services,
+        string connectionString)
     {
-        services.AddScoped<RepositoryConfig>(_ => new RepositoryConfig(connectionString));
+        services.AddSingleton<RepositoryConfig>(
+            _ => new RepositoryConfig(connectionString));
 
         services.AddScoped<IPlataformaRepository, PlataformaRepository>();
         services.AddScoped<IJogoRepository, JogoRepository>();
@@ -17,10 +20,17 @@ public static class InjecaoDependenciaConfig
         services.AddScoped<IGeneroRepository, GeneroRepository>();
         services.AddScoped<ICondicaoJogoRepository, CondicaoJogoRepository>();
 
-        services.AddScoped<IUsuarioRepository>(_ => new UsuarioRepository(connectionString));
+        services.AddScoped<IUsuarioRepository>(
+            _ => new UsuarioRepository(connectionString));
 
         services.AddScoped<IRepositorySet, RepositorySet>();
 
+        return services;
+    }
+
+    public static IServiceCollection AddServicosDeNegocio(
+        this IServiceCollection services)
+    {
         services.AddScoped<IPlataformaService, PlataformaService>();
         services.AddScoped<IJogoService, JogoService>();
         services.AddScoped<IGeneroService, GeneroService>();
@@ -28,5 +38,7 @@ public static class InjecaoDependenciaConfig
         services.AddScoped<IAutenticacaoService, AutenticacaoService>();
 
         services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+        return services;
     }
 }
