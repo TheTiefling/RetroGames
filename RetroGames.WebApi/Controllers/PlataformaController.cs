@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
 
@@ -10,21 +12,65 @@ public class PlataformaController : ControllerBase
 {
     private readonly IPlataformaService _service;
 
-    public PlataformaController(IPlataformaService service) => _service = service;
-
-    [HttpGet]
-    public async Task<ActionResult<RetroGamesResponseApiModel<List<PlataformaResponseApiModel>>>> ListarAsync()
+    public PlataformaController(IPlataformaService service)
     {
-        var lista = await _service.ListarAsync();
-        var dtos = lista.Select(PlataformaResponseApiModel.DeModel).ToList();
-        return Ok(new RetroGamesResponseApiModel<List<PlataformaResponseApiModel>>(dtos));
+        _service = service;
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<RetroGamesResponseApiModel<PlataformaResponseApiModel>>> BuscarPorIdAsync(int id)
+    [HttpGet]
+    public async Task<ActionResult<RetroGamesResponseApiModel<List<ListarPlataformaResponseApiModel>>>> ListarAsync()
+    {
+        var plataformas = await _service.ListarAsync();
+        var respostas = plataformas
+            .Select(plataforma => plataforma.ParaResponse())
+            .ToList();
+
+        return Ok(new RetroGamesResponseApiModel<List<ListarPlataformaResponseApiModel>>(respostas));
+    }
+
+    [HttpGet("{id:int}", Name = "BuscarPlataformaPorId")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> BuscarPorIdAsync(int id)
     {
         var plataforma = await _service.BuscarPorIdAsync(id);
-        var dto = PlataformaResponseApiModel.DeModel(plataforma);
-        return Ok(new RetroGamesResponseApiModel<PlataformaResponseApiModel>(dto));
+
+        return Ok(new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>(
+            plataforma.ParaResponse()));
+    }
+
+    [Authorize(Policy = "Administrador")]
+    [HttpPost]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> InserirAsync(
+        InserirPlataformaRequestApiModel request)
+    {
+        var criada = await _service.InserirAsync(request.ParaModel());
+
+        var resposta = new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>(
+            criada.ParaResponse());
+
+        return CreatedAtRoute(
+            "BuscarPlataformaPorId",
+            new { id = criada.Id },
+            resposta);
+    }
+
+    [Authorize(Policy = "Administrador")]
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> AlterarAsync(
+        int id,
+        AlterarPlataformaRequestApiModel request)
+    {
+        var alterada = await _service.AlterarAsync(request.ParaModel(id));
+
+        return Ok(new RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>(
+            alterada.ParaResponse()));
+    }
+
+    [Authorize(Policy = "Administrador")]
+    [HttpDelete("{id:int}")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>> ExcluirAsync(int id)
+    {
+        await _service.ExcluirAsync(id);
+
+        return Ok(new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code));
     }
 }
