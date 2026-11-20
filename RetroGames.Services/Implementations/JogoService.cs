@@ -1,3 +1,4 @@
+
 using System.Transactions;
 using RetroGames.Model.Model;
 using RetroGames.Repository;
@@ -7,10 +8,14 @@ namespace RetroGames.Services;
 public class JogoService : IJogoService
 {
     private readonly IRepositorySet _repositorio;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
-    public JogoService(IRepositorySet repositorio)
+    public JogoService(
+        IRepositorySet repositorio,
+        IUsuarioAtualService usuarioAtual)
     {
         _repositorio = repositorio;
+        _usuarioAtual = usuarioAtual;
     }
 
     public async Task<(List<JogoDetalheServiceModel> Jogos, int Total)> ListarAsync(
@@ -21,6 +26,9 @@ public class JogoService : IJogoService
         int pagina = 1,
         int tamanhoPagina = 10)
     {
+        // Somente administrador pode visualizar jogos inativos.
+        incluirInativos = incluirInativos && _usuarioAtual.EhAdministrador;
+
         List<int>? idsJogos = null;
 
         if (idGenero.HasValue)
@@ -51,7 +59,8 @@ public class JogoService : IJogoService
     {
         var jogo = await _repositorio.Jogo.BuscarPorIdAsync(id);
 
-        if (jogo is null)
+        if (jogo is null ||
+            (!jogo.Ativo && !_usuarioAtual.EhAdministrador))
         {
             throw new BusinessRuleException(
                 BusinessErrors.JOGO_NAO_ENCONTRADO);
@@ -114,7 +123,6 @@ public class JogoService : IJogoService
             jogo.IdCondicaoJogo,
             idsGeneros);
 
-        // A alteração não deve reativar automaticamente um jogo desativado.
         jogo.Ativo = existente.Ativo;
         jogo.DataCadastro = existente.DataCadastro;
 
@@ -195,7 +203,6 @@ public class JogoService : IJogoService
 
         var idsJogos = jogos.Select(j => j.Id).ToList();
 
-        // Consultas em lote: a quantidade não cresce com o número de jogos.
         var plataformas = await _repositorio.Plataforma.ListarAsync();
         var condicoes = await _repositorio.CondicaoJogo.ListarAsync();
         var generos = await _repositorio.Genero.ListarAsync();

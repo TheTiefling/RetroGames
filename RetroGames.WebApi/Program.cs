@@ -1,6 +1,5 @@
 using DotNetEnv;
 using FluentValidation;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.Configurations;
@@ -23,7 +22,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
-
 builder.Services.AddValidatorsFromAssemblyContaining<InserirPlataformaRequestValidator>();
 
 builder.Services
@@ -63,47 +61,8 @@ builder.Services
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-
-builder.Services
-    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(options =>
-    {
-        options.Cookie.Name = "RetroGames.Auth";
-        options.Cookie.HttpOnly = true;
-        options.Cookie.SameSite = SameSiteMode.Strict;
-        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
-            ? CookieSecurePolicy.SameAsRequest
-            : CookieSecurePolicy.Always;
-        options.ExpireTimeSpan = TimeSpan.FromHours(2);
-        options.SlidingExpiration = true;
-
-        options.Events = new CookieAuthenticationEvents
-        {
-            OnRedirectToLogin = context =>
-            {
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                context.Response.ContentType = "application/json";
-                return context.Response.WriteAsJsonAsync(new RetroGamesResponseApiModel(
-                    ResponseCodes.NAO_AUTENTICADO.Code,
-                    ResponseCodes.NAO_AUTENTICADO.DefaultMessage));
-            },
-            OnRedirectToAccessDenied = context =>
-            {
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                context.Response.ContentType = "application/json";
-                return context.Response.WriteAsJsonAsync(new RetroGamesResponseApiModel(
-                    ResponseCodes.ACESSO_NEGADO.Code,
-                    ResponseCodes.ACESSO_NEGADO.DefaultMessage));
-            }
-        };
-    });
-
-builder.Services.AddAuthorization(options =>
-{
-    options.AddPolicy("Administrador", policy =>
-        policy.RequireAuthenticatedUser().RequireRole("Administrador"));
-});
-
+builder.Services.AddAutenticacaoRetroGames(builder.Environment);
+builder.Services.AddAutorizacaoRetroGames();
 builder.Services.AddHostedService<InicializarAdministradorHostedService>();
 
 var app = builder.Build();
@@ -112,7 +71,7 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 
     app.UseSwaggerUI(options =>
     {

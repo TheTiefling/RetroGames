@@ -1,4 +1,4 @@
-﻿using MySqlConnector;
+using MySqlConnector;
 using RetroGames.Model.Model;
 
 namespace RetroGames.Repository;
@@ -41,6 +41,38 @@ public sealed class UsuarioRepository : IUsuarioRepository
         };
     }
 
+
+    public async Task<Usuario?> BuscarPorIdAsync(int id)
+    {
+        const string sql = @"
+            SELECT co_seq_usuario, no_usuario, ds_email, ds_senha_hash,
+                   st_ativo, dt_cadastro, co_perfil
+            FROM tb_usuario
+            WHERE co_seq_usuario = @id
+            LIMIT 1";
+
+        await using var conexao = new MySqlConnection(_connectionString);
+        await conexao.OpenAsync();
+
+        await using var comando = new MySqlCommand(sql, conexao);
+        comando.Parameters.AddWithValue("@id", id);
+
+        await using var leitor = await comando.ExecuteReaderAsync();
+
+        if (!await leitor.ReadAsync())
+            return null;
+
+        return new Usuario
+        {
+            Id = leitor.GetInt32("co_seq_usuario"),
+            Nome = leitor.GetString("no_usuario"),
+            Email = leitor.GetString("ds_email"),
+            SenhaHash = leitor.GetString("ds_senha_hash"),
+            Ativo = leitor.GetBoolean("st_ativo"),
+            DataCadastro = leitor.GetDateTime("dt_cadastro"),
+            IdPerfil = leitor.GetInt32("co_perfil")
+        };
+    }
     public async Task<int> InserirAsync(Usuario usuario)
     {
         const string sql = @"

@@ -17,6 +17,7 @@ public class JogoController : ControllerBase
         _service = service;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>>>
         ListarAsync([FromQuery] ListarJogoRequestApiModel request)
@@ -46,6 +47,7 @@ public class JogoController : ControllerBase
         );
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
         BuscarPorIdAsync(int id)

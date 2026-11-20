@@ -17,6 +17,8 @@ public class PlataformaController : ControllerBase
         _service = service;
     }
 
+    [AllowAnonymous]
+
     [HttpGet]
     public async Task<ActionResult<RetroGamesResponseApiModel<List<ListarPlataformaResponseApiModel>>>> ListarAsync()
     {
@@ -27,6 +29,8 @@ public class PlataformaController : ControllerBase
 
         return Ok(new RetroGamesResponseApiModel<List<ListarPlataformaResponseApiModel>>(respostas));
     }
+
+    [AllowAnonymous]
 
     [HttpGet("{id:int}", Name = "BuscarPlataformaPorId")]
     public async Task<ActionResult<RetroGamesResponseApiModel<ListarPlataformaResponseApiModel>>> BuscarPorIdAsync(int id)
