@@ -1,51 +1,18 @@
-﻿import { useEffect, useState } from 'react'
-import { plataformaApi } from './api/servicos'
-import { obterMensagemErro } from './api/erros'
+﻿import { Routes, Route } from 'react-router-dom'
+import Layout from './components/Layout'
+import Catalogo from './pages/Catalogo/Catalogo'
+import DetalheJogo from './pages/Catalogo/DetalheJogo'
+import NaoEncontrada from './pages/NaoEncontrada'
 
 function App() {
-  const [plataformas, setPlataformas] = useState([])
-  const [carregando, setCarregando] = useState(true)
-  const [erro, setErro] = useState('')
-
-  useEffect(() => {
-    async function carregarPlataformas() {
-      try {
-        const dados = await plataformaApi.listar()
-        setPlataformas(dados)
-      } catch (erroApi) {
-        setErro(obterMensagemErro(erroApi))
-      } finally {
-        setCarregando(false)
-      }
-    }
-
-    carregarPlataformas()
-  }, [])
-
   return (
-    <main className="container py-5">
-      <h1 className="mb-4">RetroGames</h1>
-
-      <h2 className="h4">Teste de integração com a API</h2>
-
-      {carregando && <p role="status">Carregando plataformas...</p>}
-
-      {erro && (
-        <div className="alert alert-danger" role="alert">
-          {erro}
-        </div>
-      )}
-
-      {!carregando && !erro && (
-        <ul className="list-group">
-          {plataformas.map((plataforma) => (
-            <li className="list-group-item" key={plataforma.id}>
-              {plataforma.nome}
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Catalogo />} />
+        <Route path="/jogos/:id" element={<DetalheJogo />} />
+        <Route path="*" element={<NaoEncontrada />} />
+      </Route>
+    </Routes>
   )
 }
 
