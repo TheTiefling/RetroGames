@@ -1,0 +1,9 @@
+using RetroGames.Model.Model;
+
+namespace RetroGames.Repository;
+
+public interface IItemPedidoRepository
+{
+    Task InserirAsync(ItemPedido item);
+    Task<List<ItemPedido>> ListarPorPedidosAsync(List<int> idsPedidos);
+}

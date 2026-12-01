@@ -1,51 +1,32 @@
-﻿import { Link, Outlet } from 'react-router-dom'
+import { Link, Outlet, useNavigate } from 'react-router-dom'
+import { useAutenticacao } from '../contexts/AutenticacaoContext'
+import { useCarrinho } from '../contexts/CarrinhoContext'
 
 function Layout() {
-  return (
-    <>
-      <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">
-            RetroGames
-          </Link>
-
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#menuPrincipal"
-            aria-controls="menuPrincipal"
-            aria-expanded="false"
-            aria-label="Alternar navegação"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-
-          <div className="collapse navbar-collapse" id="menuPrincipal">
-            <ul className="navbar-nav ms-auto">
-              <li className="nav-item">
-                <Link className="nav-link" to="/">
-                  Catálogo
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </nav>
-
-      <main className="container py-4">
-        <Outlet />
-      </main>
-
-      <footer className="bg-dark text-white text-center py-3 mt-5">
-        <div className="container">
-          <p className="mb-0">
-            RetroGames - Sua loja de jogos clássicos
-          </p>
-        </div>
-      </footer>
-    </>
-  )
+  const { usuario, estaAutenticado, sair } = useAutenticacao()
+  const { quantidadeTotal } = useCarrinho()
+  const navegar = useNavigate()
+  async function encerrarSessao() {
+    try { await sair() } finally { navegar('/', { replace: true }) }
+  }
+  return <div className="app-shell">
+    <nav className="navbar navbar-expand-lg navbar-dark rg-navbar sticky-top"><div className="container">
+      <Link className="navbar-brand fw-bold d-flex align-items-center gap-2" to="/"><span className="brand-mark">R</span><span>RetroGames</span></Link>
+      <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegação"><span className="navbar-toggler-icon" /></button>
+      <div className="collapse navbar-collapse" id="menuPrincipal"><ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li className="nav-item"><Link className="nav-link" to="/">Catálogo</Link></li>
+        {estaAutenticado && <>
+          <li className="nav-item"><Link className="nav-link" to="/carrinho">Carrinho <span className="badge rounded-pill text-bg-primary">{quantidadeTotal}</span></Link></li>
+          <li className="nav-item"><Link className="nav-link" to="/meus-pedidos">Meus pedidos</Link></li>
+          <li className="nav-item"><span className="nav-link small text-white-50">Olá, {usuario?.nome}</span></li>
+          <li className="nav-item"><button className="btn btn-outline-light btn-sm" onClick={encerrarSessao}>Sair</button></li>
+        </>}
+        {!estaAutenticado && <li className="nav-item"><Link className="btn btn-primary btn-sm px-3" to="/login">Entrar</Link></li>}
+      </ul></div>
+    </div></nav>
+    <main className="container py-4 py-md-5"><Outlet /></main>
+    <footer className="rg-footer mt-auto"><div className="container py-4 d-flex justify-content-between flex-wrap gap-2"><span className="fw-semibold">RetroGames</span><span className="text-white-50 small">Sua loja de jogos clássicos.</span></div></footer>
+  </div>
 }
 
 export default Layout

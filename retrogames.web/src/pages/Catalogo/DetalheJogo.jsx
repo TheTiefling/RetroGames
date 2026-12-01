@@ -1,8 +1,9 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { jogoApi } from '../../api/servicos'
 import { obterMensagemErro } from '../../api/erros'
 import { formatarPreco } from '../../lib/formato'
+import { useCarrinho } from '../../contexts/CarrinhoContext'
 import {
   MensagemCarregando,
   MensagemErro
@@ -10,6 +11,8 @@ import {
 
 function DetalheJogo() {
   const { id } = useParams()
+  const { adicionar } = useCarrinho()
+  const [mensagemCarrinho, setMensagemCarrinho] = useState('')
 
   const [jogo, setJogo] = useState(null)
   const [carregando, setCarregando] = useState(true)
@@ -156,10 +159,15 @@ function DetalheJogo() {
 
             <div className="text-end">
               <span className="text-muted">Estoque</span>
-              <p className="fw-bold mb-0">
-                {jogo.estoque} unidade(s)
-              </p>
+              <p className="fw-bold mb-0">{jogo.estoque} unidade(s)</p>
             </div>
+          </div>
+          {mensagemCarrinho && <div className="alert alert-info mt-3" role="status">{mensagemCarrinho}</div>}
+          <div className="mt-4 d-flex justify-content-end">
+            <button className="btn btn-primary btn-lg" disabled={jogo.estoque <= 0} onClick={() => {
+              try { adicionar(jogo); setMensagemCarrinho('Jogo adicionado ao carrinho.') }
+              catch (erroAdicionar) { setMensagemCarrinho(erroAdicionar.message) }
+            }}>{jogo.estoque > 0 ? 'Adicionar ao carrinho' : 'Indisponível'}</button>
           </div>
         </div>
       </div>

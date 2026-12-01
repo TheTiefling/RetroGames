@@ -1,4 +1,4 @@
-﻿using MySqlConnector;
+using MySqlConnector;
 using RetroGames.Model.Model;
 
 namespace RetroGames.Repository;
@@ -226,6 +226,16 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         await ExecutarGravacaoAsync(comando);
     }
 
+    public async Task<bool> BaixarEstoqueAsync(int idJogo, int quantidade)
+    {
+        const string sql = @"UPDATE tb_jogo SET qt_estoque = qt_estoque - @quantidade
+            WHERE co_seq_jogo = @id AND st_ativo = 1 AND qt_estoque >= @quantidade";
+        await using var conexao = await AbrirConexaoAsync();
+        await using var comando = CriarComando(sql, conexao);
+        AdicionarParametro(comando, "@id", idJogo);
+        AdicionarParametro(comando, "@quantidade", quantidade);
+        return await comando.ExecuteNonQueryAsync() == 1;
+    }
     private static Jogo MapearJogo(MySqlDataReader leitor)
     {
         return new Jogo

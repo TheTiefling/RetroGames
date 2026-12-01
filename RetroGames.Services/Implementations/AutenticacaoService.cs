@@ -46,14 +46,14 @@ public sealed class AutenticacaoService : IAutenticacaoService
 
         if (await _repository.BuscarPorEmailAsync(email) is not null)
             throw new BusinessRuleException(
-                BusinessErrors.USUARIO_EMAIL_DUPLICADO);
+                BusinessErrors.EMAIL_JA_CADASTRADO);
 
         var usuario = new Usuario
         {
             Nome = nome,
             Email = email,
             Ativo = true,
-            DataCadastro = DateTime.Now,
+            DataCadastro = DateTime.UtcNow,
             IdPerfil = Perfis.IdCliente
         };
 
@@ -67,7 +67,7 @@ public sealed class AutenticacaoService : IAutenticacaoService
         catch (RegistroDuplicadoException)
         {
             throw new BusinessRuleException(
-                BusinessErrors.USUARIO_EMAIL_DUPLICADO);
+                BusinessErrors.EMAIL_JA_CADASTRADO);
         }
     }
 
@@ -77,10 +77,10 @@ public sealed class AutenticacaoService : IAutenticacaoService
         string nome = "Administrador")
     {
         if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("O e-mail do administrador é obrigatório.");
+            throw new ArgumentException("O e-mail do administrador Ã© obrigatÃ³rio.");
 
         if (string.IsNullOrWhiteSpace(senha))
-            throw new ArgumentException("A senha do administrador é obrigatória.");
+            throw new ArgumentException("A senha do administrador Ã© obrigatÃ³ria.");
 
         await _repository.GarantirPerfisAsync();
 
@@ -92,7 +92,7 @@ public sealed class AutenticacaoService : IAutenticacaoService
         if (await _repository.BuscarPorEmailAsync(email) is not null)
         {
             throw new InvalidOperationException(
-                "O e-mail configurado para o administrador já pertence a outro usuário.");
+                "O e-mail configurado para o administrador jÃ¡ pertence a outro usuÃ¡rio.");
         }
 
         var administrador = new Usuario
@@ -102,7 +102,7 @@ public sealed class AutenticacaoService : IAutenticacaoService
                 : nome.Trim(),
             Email = email,
             Ativo = true,
-            DataCadastro = DateTime.Now,
+            DataCadastro = DateTime.UtcNow,
             IdPerfil = Perfis.IdAdministrador
         };
 

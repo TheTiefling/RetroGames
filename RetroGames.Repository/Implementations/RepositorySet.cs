@@ -1,6 +1,6 @@
 namespace RetroGames.Repository;
 
-public class RepositorySet : IRepositorySet
+public sealed class RepositorySet : IRepositorySet
 {
     public IPlataformaRepository Plataforma { get; }
     public IJogoRepository Jogo { get; }
@@ -8,14 +8,13 @@ public class RepositorySet : IRepositorySet
     public IGeneroRepository Genero { get; }
     public ICondicaoJogoRepository CondicaoJogo { get; }
     public IUsuarioRepository Usuario { get; }
+    public IPedidoRepository Pedido { get; }
+    public IItemPedidoRepository ItemPedido { get; }
+    public ISituacaoPedidoRepository SituacaoPedido { get; }
 
-    public RepositorySet(
-        IPlataformaRepository plataforma,
-        IJogoRepository jogo,
-        IJogoGeneroRepository jogoGenero,
-        IGeneroRepository genero,
-        ICondicaoJogoRepository condicaoJogo,
-        IUsuarioRepository usuario)
+    public RepositorySet(IPlataformaRepository plataforma, IJogoRepository jogo, IJogoGeneroRepository jogoGenero,
+        IGeneroRepository genero, ICondicaoJogoRepository condicaoJogo, IUsuarioRepository usuario,
+        IPedidoRepository pedido, IItemPedidoRepository itemPedido, ISituacaoPedidoRepository situacaoPedido)
     {
         Plataforma = plataforma;
         Jogo = jogo;
@@ -23,5 +22,8 @@ public class RepositorySet : IRepositorySet
         Genero = genero;
         CondicaoJogo = condicaoJogo;
         Usuario = usuario;
+        Pedido = pedido;
+        ItemPedido = itemPedido;
+        SituacaoPedido = situacaoPedido;
     }
 }
