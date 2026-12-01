@@ -16,17 +16,6 @@ A versão básica do desafio contempla:
 - **C04 — Finalização da compra**
 - **C05 — Meus pedidos**
 
-## Cronograma e histórico verificável
-
-| Marco | Data |
-|---|---|
-| Prazo de entrega previsto no desafio | 29/11/2026 |
-| Apresentação prevista | 01/12/2026 |
-| Commit do módulo de compras visível no GitHub | 01/12/2026, 00:40 (horário de Brasília) |
-| Commit da Lista de Desejos | 01/12/2026, 01:45 (horário de Brasília) |
-
-O histórico disponível não comprova a data real de início da Sprint nem o momento exato em que cada funcionalidade foi concluída localmente. A data do commit indica quando a alteração foi registrada no GitHub, não necessariamente quando o desenvolvimento terminou. Por isso, a data de início não é preenchida e não se afirma que o commit do módulo tenha sido publicado antes do prazo de 29/11.
-
 ## Evidências por requisito
 
 ### C01 — Cadastro de cliente
