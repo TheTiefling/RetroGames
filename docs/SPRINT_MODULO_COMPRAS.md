@@ -34,9 +34,9 @@ A versão básica do desafio contempla:
 **Implementação encontrada:**
 - O contexto de autenticação mantém os dados do usuário e expõe o perfil e a propriedade `ehAdministrador`.
 - Para usuários autenticados, o layout apresenta Carrinho e Meus pedidos.
-- Não foi encontrada uma entrada de Administração nem páginas administrativas na árvore atual do frontend.
+- O layout não apresenta entrada de Administração para o cliente.
 
-**Resultado da inspeção:** o menu exigido para o cliente está presente e não exibe Administração. A navegação administrativa diferenciada por perfil não está demonstrada no frontend atualmente versionado; confirmar com o escopo exigido pelo professor antes de declarar essa parte como concluída.
+**Resultado da inspeção:** os critérios específicos do desafio para o menu do cliente estão atendidos: Carrinho e Meus pedidos são apresentados, e Administração não aparece. O enunciado C02 não exige explicitamente a criação de uma área administrativa visível no frontend. A Issue [#2](https://github.com/TheTiefling/RetroGames/issues/2) registra a análise e foi concluída.
 
 ### C03 — Carrinho de compras
 
@@ -98,9 +98,13 @@ A Lista de Desejos foi desenvolvida depois do escopo básico de compras e deve s
 
 A documentação funcional está em [FUNCIONALIDADE_LISTA_DE_DESEJOS.md](FUNCIONALIDADE_LISTA_DE_DESEJOS.md). O build de produção do frontend foi reportado como aprovado. O teste manual completo desta melhoria ainda precisa ser confirmado.
 
-## Pendências para encerramento da organização
+## Situação do encerramento
 
-1. Confirmar no navegador o fluxo da Lista de Desejos: adicionar, recarregar, remover e limpar.
-2. Confirmar com o professor se é exigida uma área administrativa visível no frontend para o requisito C02.
-3. Vincular as Issues criadas a este registro no GitHub Projects, pois a integração utilizada não oferece operações diretas para adicionar itens ao Projects v2.
-4. Conceder e conferir separadamente o acesso do professor ao quadro e ao repositório privado, conforme necessário.
+Os requisitos C01 a C05 foram registrados em Issues e marcados como concluídos após a conferência do escopo e do código. A revisão retrospectiva da Sprint também foi registrada na [Issue #7](https://github.com/TheTiefling/RetroGames/issues/7).
+
+Permanecem somente verificações que dependem de interação fora desta integração:
+
+1. **Teste manual da Lista de Desejos:** confirmar no navegador adicionar um jogo, recarregar a página, remover um jogo e limpar a lista. A implementação e o build foram verificados por registros anteriores, mas não foi possível executar esse teste de interface nesta auditoria. A [Issue #6](https://github.com/TheTiefling/RetroGames/issues/6) permanece aberta até essa confirmação.
+2. **GitHub Projects:** as Issues #1 a #7 foram criadas no repositório, mas ainda precisam ser adicionadas ao quadro Projects v2 pela interface do GitHub. A integração disponível nesta conversa não oferece operação para adicionar itens a esse quadro.
+3. **Acesso do professor:** o quadro e o repositório privado precisam receber permissões de leitura separadamente. A conta/usuário GitHub do professor não foi informado e não há, nesta integração, operação para enviar convites de colaborador. Não tornar o repositório público como alternativa.
+
