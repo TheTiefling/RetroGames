@@ -96,7 +96,7 @@ A Lista de Desejos foi desenvolvida depois do escopo básico de compras e deve s
 
 **Limite técnico:** os dados ficam no navegador utilizado; não há sincronização entre dispositivos ou navegadores, nem persistência no servidor.
 
-A documentação funcional está em [FUNCIONALIDADE_LISTA_DE_DESEJOS.md](FUNCIONALIDADE_LISTA_DE_DESEJOS.md). O build de produção do frontend foi reportado como aprovado. O teste manual completo desta melhoria ainda precisa ser confirmado.
+A documentação funcional está em [FUNCIONALIDADE_LISTA_DE_DESEJOS.md](FUNCIONALIDADE_LISTA_DE_DESEJOS.md). O build de produção do frontend foi reportado como aprovado. Conforme confirmação do responsável pelo projeto, o fluxo também foi testado manualmente no navegador e está funcional.
 
 ## Situação do encerramento
 
@@ -104,7 +104,6 @@ Os requisitos C01 a C05 foram registrados em Issues e marcados como concluídos 
 
 Permanecem somente verificações que dependem de interação fora desta integração:
 
-1. **Teste manual da Lista de Desejos:** confirmar no navegador adicionar um jogo, recarregar a página, remover um jogo e limpar a lista. A implementação e o build foram verificados por registros anteriores, mas não foi possível executar esse teste de interface nesta auditoria. A [Issue #6](https://github.com/TheTiefling/RetroGames/issues/6) permanece aberta até essa confirmação.
-2. **GitHub Projects:** as Issues #1 a #7 foram criadas no repositório, mas ainda precisam ser adicionadas ao quadro Projects v2 pela interface do GitHub. A integração disponível nesta conversa não oferece operação para adicionar itens a esse quadro.
+1. **GitHub Projects:** as Issues #1 a #7 foram criadas no repositório, mas ainda precisam ser adicionadas ao quadro Projects v2 pela interface do GitHub. A integração disponível nesta conversa não oferece operação para adicionar itens a esse quadro.
 3. **Acesso do professor:** o quadro e o repositório privado precisam receber permissões de leitura separadamente. A conta/usuário GitHub do professor não foi informado e não há, nesta integração, operação para enviar convites de colaborador. Não tornar o repositório público como alternativa.
 
