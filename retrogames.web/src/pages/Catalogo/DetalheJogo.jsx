@@ -4,6 +4,7 @@ import { jogoApi } from '../../api/servicos'
 import { obterMensagemErro } from '../../api/erros'
 import { formatarPreco } from '../../lib/formato'
 import { useCarrinho } from '../../contexts/CarrinhoContext'
+import { useListaDesejos } from '../../contexts/ListaDesejosContext'
 import {
   MensagemCarregando,
   MensagemErro
@@ -11,6 +12,7 @@ import {
 
 function DetalheJogo() {
   const { id } = useParams()
+  const { alternar, contem } = useListaDesejos()
   const { adicionar } = useCarrinho()
   const [mensagemCarrinho, setMensagemCarrinho] = useState('')
 
@@ -96,7 +98,14 @@ function DetalheJogo() {
                 {jogo.nomePlataforma}
               </span>
 
-              <h1 className="fw-bold">{jogo.nome}</h1>
+              <h1 className="fw-bold">{jogo.nome}</h1>              <button
+                type="button"
+                className={`btn btn-sm mt-2 ${contem(jogo.id) ? 'btn-danger' : 'btn-outline-danger'}`}
+                aria-pressed={contem(jogo.id)}
+                onClick={() => alternar(jogo)}
+              >
+                {contem(jogo.id) ? '♥ Remover da lista de desejos' : '♡ Adicionar à lista de desejos'}
+              </button>
             </div>
 
             {jogo.estoque > 0 ? (

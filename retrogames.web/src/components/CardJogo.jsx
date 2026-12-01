@@ -1,7 +1,10 @@
-﻿import { Link } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { formatarPreco } from '../lib/formato'
+import { useListaDesejos } from '../contexts/ListaDesejosContext'
 
 function CardJogo({ jogo }) {
+  const { alternar, contem } = useListaDesejos()
+  const estaSalvo = contem(jogo.id)
   return (
     <div className="col">
       <div className="card h-100 shadow-sm">
@@ -51,6 +54,14 @@ function CardJogo({ jogo }) {
               </p>
             )}
 
+            <button
+              type="button"
+              className={`btn w-100 mb-2 ${estaSalvo ? 'btn-danger' : 'btn-outline-danger'}`}
+              aria-pressed={estaSalvo}
+              onClick={() => alternar(jogo)}
+            >
+              {estaSalvo ? '♥ Remover da lista' : '♡ Adicionar à lista'}
+            </button>
             <Link
               to={`/jogos/${jogo.id}`}
               className="btn btn-outline-primary w-100"

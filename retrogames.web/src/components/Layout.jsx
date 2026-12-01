@@ -1,10 +1,12 @@
 import { Link, Outlet, useNavigate } from 'react-router-dom'
 import { useAutenticacao } from '../contexts/AutenticacaoContext'
 import { useCarrinho } from '../contexts/CarrinhoContext'
+import { useListaDesejos } from '../contexts/ListaDesejosContext'
 
 function Layout() {
   const { usuario, estaAutenticado, sair } = useAutenticacao()
   const { quantidadeTotal } = useCarrinho()
+  const { quantidade } = useListaDesejos()
   const navegar = useNavigate()
   async function encerrarSessao() {
     try { await sair() } finally { navegar('/', { replace: true }) }
@@ -22,7 +24,11 @@ function Layout() {
           <li className="nav-item"><button className="btn btn-outline-light btn-sm" onClick={encerrarSessao}>Sair</button></li>
         </>}
         {!estaAutenticado && <li className="nav-item"><Link className="btn btn-primary btn-sm px-3" to="/login">Entrar</Link></li>}
-      </ul></div>
+                    <li className="nav-item">
+                <Link className="nav-link" to="/lista-desejos">
+                  Lista de desejos <span className="badge rounded-pill text-bg-danger">{quantidade}</span>
+                </Link>
+              </li></ul></div>
     </div></nav>
     <main className="container py-4 py-md-5"><Outlet /></main>
     <footer className="rg-footer mt-auto"><div className="container py-4 d-flex justify-content-between flex-wrap gap-2"><span className="fw-semibold">RetroGames</span><span className="text-white-50 small">Sua loja de jogos clássicos.</span></div></footer>
