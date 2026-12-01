@@ -105,5 +105,5 @@ Os requisitos C01 a C05 foram registrados em Issues e marcados como concluídos 
 Permanecem somente verificações que dependem de interação fora desta integração:
 
 1. **GitHub Projects:** as Issues #1 a #7 foram criadas no repositório, mas ainda precisam ser adicionadas ao quadro Projects v2 pela interface do GitHub. A integração disponível nesta conversa não oferece operação para adicionar itens a esse quadro.
-3. **Acesso do professor:** o quadro e o repositório privado precisam receber permissões de leitura separadamente. A conta/usuário GitHub do professor não foi informado e não há, nesta integração, operação para enviar convites de colaborador. Não tornar o repositório público como alternativa.
+2. **Acesso do professor:** o quadro e o repositório privado precisam receber permissões de leitura separadamente. A conta/usuário GitHub do professor não foi informado e não há, nesta integração, operação para enviar convites de colaborador. Não tornar o repositório público como alternativa.
 
