@@ -1,1 +1,38 @@
-:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#202635;background:#f5f7fb;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}html,body,#root{margin:0;min-width:320px;min-height:100%;width:100%}body{background:#f5f7fb}.app-shell{min-height:100vh;display:flex;flex-direction:column}.rg-navbar{background:#151d35;box-shadow:0 3px 16px #10182b22}.brand-mark{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#5b7cfa;color:white;font-weight:900}.rg-footer{margin-top:auto;background:#151d35;color:white}.auth-shell{min-height:65vh;display:grid;place-items:center;padding:1rem 0}.auth-card{width:min(100%,500px);border:0;border-radius:18px}.auth-card .form-control{min-height:46px}.card{border-radius:14px}.btn{border-radius:9px}.purchase-result{max-width:700px;margin:2rem auto}.navbar .nav-link{font-weight:500}.form-control:focus,.btn:focus-visible,.nav-link:focus-visible{outline:3px solid #91a7ff;outline-offset:2px;box-shadow:0 0 0 .15rem #5b7cfa33}button:disabled{cursor:not-allowed}@media(max-width:575.98px){.navbar-brand{font-size:1.05rem}.container{padding-left:1rem;padding-right:1rem}}
+
+/* Administração e compras completas */
+.table-responsive { border-radius: 12px; }
+.table th, .table td { vertical-align: middle; }
+.form-check-input:focus { border-color: #91a7ff; box-shadow: 0 0 0 .2rem #5b7cfa33; }
+fieldset { min-width: 0; }
+.dropdown-menu { border: 0; box-shadow: 0 12px 30px #10182b22; border-radius: 12px; }
+.dropdown-item { padding: .55rem 1rem; }
+@media (max-width: 575.98px) {
+  .table { font-size: .9rem; }
+  .table .btn { margin-bottom: .25rem; }
+}
+
+/* RETROGAMES NAVBAR CONTRAST FIX */
+.rg-navbar {
+    background-color: #151d35;
+    --bs-navbar-color: rgba(255, 255, 255, 0.85);
+    --bs-navbar-hover-color: #ffffff;
+    --bs-navbar-active-color: #ffffff;
+    --bs-navbar-brand-color: #ffffff;
+    --bs-navbar-brand-hover-color: #ffffff;
+    --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.3);
+}
+
+.rg-navbar .navbar-brand,
+.rg-navbar .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.rg-navbar .navbar-brand:hover,
+.rg-navbar .navbar-nav .nav-link:hover,
+.rg-navbar .navbar-nav .nav-link:focus {
+    color: #ffffff;
+}
+
+.rg-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.3);
+}

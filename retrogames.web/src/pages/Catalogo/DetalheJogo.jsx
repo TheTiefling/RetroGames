@@ -3,8 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { jogoApi } from '../../api/servicos'
 import { obterMensagemErro } from '../../api/erros'
 import { formatarPreco } from '../../lib/formato'
-import { useCarrinho } from '../../contexts/CarrinhoContext'
-import { useListaDesejos } from '../../contexts/ListaDesejosContext'
+import { useCarrinho } from '../../contexts/useCarrinho'
+import { useListaDesejos } from '../../contexts/useListaDesejos'
 import {
   MensagemCarregando,
   MensagemErro

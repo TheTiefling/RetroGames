@@ -160,6 +160,56 @@ public class JogoService : IJogoService
         await _repositorio.Jogo.DesativarAsync(id);
     }
 
+    public async Task AtivarAsync(int id)
+    {
+        var existente = await _repositorio.Jogo.BuscarPorIdAsync(id);
+
+        if (existente is null)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.JOGO_NAO_ENCONTRADO);
+        }
+
+        if (!existente.Ativo)
+            await _repositorio.Jogo.AtivarAsync(id);
+    }
+    public async Task ExcluirAsync(int id)
+    {
+        var existente = await _repositorio.Jogo.BuscarPorIdAsync(id);
+
+        if (existente is null)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.JOGO_NAO_ENCONTRADO);
+        }
+
+        try
+        {
+            using var transacao = new TransactionScope(
+                TransactionScopeOption.Required,
+                new TransactionOptions
+                {
+                    IsolationLevel = IsolationLevel.ReadCommitted
+                },
+                TransactionScopeAsyncFlowOption.Enabled);
+
+            if (await _repositorio.ItemPedido.PossuiJogoAsync(id))
+            {
+                throw new BusinessRuleException(
+                    BusinessErrors.JOGO_POSSUI_PEDIDOS);
+            }
+
+            await _repositorio.JogoGenero.RemoverPorJogoAsync(id);
+            await _repositorio.Jogo.ExcluirAsync(id);
+
+            transacao.Complete();
+        }
+        catch (RegistroEmUsoException)
+        {
+            throw new BusinessRuleException(
+                BusinessErrors.JOGO_POSSUI_PEDIDOS);
+        }
+    }
     private async Task ValidarReferenciasAsync(
         int idPlataforma,
         int idCondicaoJogo,

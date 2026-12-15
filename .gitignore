@@ -1,13 +1,26 @@
-﻿bin/
-obj/
-node_modules/
-.env
+# .NET
+**/bin/
+**/obj/
 .vs/
 *.user
 *.suo
 
-# Front-end React
+# Frontend
 retrogames.web/node_modules/
 retrogames.web/dist/
-Backup_*/
-Implementar_RetroGames_Compras.ps1
+
+# Segredos e ambiente local
+.env
+.env.*.local
+
+# Backups e logs
+Backup_RetroGames_*/
+*.log
+
+# Temporarios
+.DS_Store
+Thumbs.db
+
+# Backups locais de recuperacao (nao versionar)
+Backup*/
+RetroGames_Backups*/

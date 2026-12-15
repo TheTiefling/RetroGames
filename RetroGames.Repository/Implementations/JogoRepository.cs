@@ -226,6 +226,38 @@ public class JogoRepository : RepositoryBase, IJogoRepository
         await ExecutarGravacaoAsync(comando);
     }
 
+    public async Task AtivarAsync(int id)
+    {
+        const string sql = @"
+            UPDATE tb_jogo
+            SET st_ativo = 1
+            WHERE co_seq_jogo = @id";
+
+        await using var conexao = await AbrirConexaoAsync();
+        await using var comando = CriarComando(sql, conexao);
+
+        AdicionarParametro(comando, "@id", id);
+
+        await ExecutarGravacaoAsync(comando);
+    }
+    public async Task ExcluirAsync(int id)
+    {
+        const string sql = "DELETE FROM tb_jogo WHERE co_seq_jogo = @id";
+
+        await using var conexao = await AbrirConexaoAsync();
+        await using var comando = CriarComando(sql, conexao);
+
+        AdicionarParametro(comando, "@id", id);
+
+        try
+        {
+            await ExecutarGravacaoAsync(comando);
+        }
+        catch (MySqlException ex) when (ex.Number == 1451)
+        {
+            throw new RegistroEmUsoException(ex);
+        }
+    }
     public async Task<bool> BaixarEstoqueAsync(int idJogo, int quantidade)
     {
         const string sql = @"UPDATE tb_jogo SET qt_estoque = qt_estoque - @quantidade

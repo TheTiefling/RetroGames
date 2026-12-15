@@ -20,6 +20,18 @@ public sealed class ItemPedidoRepository : RepositoryBase, IItemPedidoRepository
         await ExecutarGravacaoAsync(comando);
     }
 
+    public async Task<bool> PossuiJogoAsync(int idJogo)
+    {
+        const string sql =
+            "SELECT EXISTS(SELECT 1 FROM tb_item_pedido WHERE co_jogo = @idJogo LIMIT 1)";
+
+        await using var conexao = await AbrirConexaoAsync();
+        await using var comando = CriarComando(sql, conexao);
+
+        AdicionarParametro(comando, "@idJogo", idJogo);
+
+        return Convert.ToInt32(await comando.ExecuteScalarAsync()) == 1;
+    }
     public async Task<List<ItemPedido>> ListarPorPedidosAsync(List<int> idsPedidos)
     {
         if (idsPedidos.Count == 0) return new List<ItemPedido>();

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { formatarPreco } from '../lib/formato'
-import { useListaDesejos } from '../contexts/ListaDesejosContext'
+import { useListaDesejos } from '../contexts/useListaDesejos'
 
 function CardJogo({ jogo }) {
   const { alternar, contem } = useListaDesejos()

@@ -11,106 +11,71 @@ namespace RetroGames.WebApi.Controllers;
 public class JogoController : ControllerBase
 {
     private readonly IJogoService _service;
-
-    public JogoController(IJogoService service)
-    {
-        _service = service;
-    }
+    public JogoController(IJogoService service) => _service = service;
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<ActionResult<RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>>>
-        ListarAsync([FromQuery] ListarJogoRequestApiModel request)
+    public async Task<ActionResult<RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>>> ListarAsync([FromQuery] ListarJogoRequestApiModel request)
     {
-        var (jogos, total) = await _service.ListarAsync(
-            request.Busca,
-            request.IdPlataforma,
-            request.IdGenero,
-            false,
-            request.Pagina,
-            request.TamanhoPagina
-        );
-
+        var (jogos, total) = await _service.ListarAsync(request.Busca, request.IdPlataforma, request.IdGenero,
+            request.IncluirInativos, request.Pagina, request.TamanhoPagina);
         var pagina = new PaginaResponseApiModel<ListarJogoResponseApiModel>
         {
             Itens = jogos.Select(j => j.ParaResponse()).ToList(),
             Pagina = request.Pagina,
             TamanhoPagina = request.TamanhoPagina,
             TotalItens = total,
-            TotalPaginas = total == 0
-                ? 0
-                : (int)Math.Ceiling((double)total / request.TamanhoPagina)
+            TotalPaginas = total == 0 ? 0 : (int)Math.Ceiling((double)total / request.TamanhoPagina)
         };
-
-        return Ok(
-            new RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>(pagina)
-        );
+        return Ok(new RetroGamesResponseApiModel<PaginaResponseApiModel<ListarJogoResponseApiModel>>(pagina));
     }
 
     [AllowAnonymous]
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
-        BuscarPorIdAsync(int id)
+    [HttpGet("{id:int}", Name = "BuscarJogoPorId")]
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> BuscarPorIdAsync(int id)
     {
         var jogo = await _service.BuscarPorIdAsync(id);
-
-        return Ok(
-            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(
-                jogo.ParaDetalheResponse()
-            )
-        );
+        return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(jogo.ParaDetalheResponse()));
     }
 
     [Authorize(Policy = "Administrador")]
     [HttpPost]
-    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
-        InserirAsync(InserirJogoRequestApiModel request)
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> InserirAsync(InserirJogoRequestApiModel request)
     {
-        var criado = await _service.InserirAsync(
-            request.ParaModel(),
-            request.IdsGeneros
-        );
-
+        var criado = await _service.InserirAsync(request.ParaModel(), request.IdsGeneros);
         var detalhe = await _service.BuscarPorIdAsync(criado.Id);
-
-        var resposta = new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(
-            detalhe.ParaDetalheResponse()
-        );
-
-        return CreatedAtAction(
-            nameof(BuscarPorIdAsync),
-            new { id = criado.Id },
-            resposta
-        );
+        var resposta = new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(detalhe.ParaDetalheResponse());
+        return CreatedAtRoute("BuscarJogoPorId", new { id = criado.Id }, resposta);
     }
 
     [Authorize(Policy = "Administrador")]
     [HttpPut("{id:int}")]
-    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>>
-        AlterarAsync(int id, AlterarJogoRequestApiModel request)
+    public async Task<ActionResult<RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>>> AlterarAsync(int id, AlterarJogoRequestApiModel request)
     {
-        var alterado = await _service.AlterarAsync(
-            request.ParaModel(id),
-            request.IdsGeneros
-        );
-
+        var alterado = await _service.AlterarAsync(request.ParaModel(id), request.IdsGeneros);
         var detalhe = await _service.BuscarPorIdAsync(alterado.Id);
-
-        return Ok(
-            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(
-                detalhe.ParaDetalheResponse()
-            )
-        );
+        return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>(detalhe.ParaDetalheResponse()));
     }
 
     [Authorize(Policy = "Administrador")]
     [HttpDelete("{id:int}")]
-    public async Task<ActionResult<RetroGamesResponseApiModel>>
-        DesativarAsync(int id)
+    public async Task<ActionResult<RetroGamesResponseApiModel>> DesativarAsync(int id)
     {
         await _service.DesativarAsync(id);
+        return Ok(new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code));
+    }
 
-        return Ok(
-            new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code)
-        );
+    [Authorize(Policy = "Administrador")]
+    [HttpPut("{id:int}/ativar")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>> AtivarAsync(int id)
+    {
+        await _service.AtivarAsync(id);
+        return Ok(new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code));
+    }
+    [Authorize(Policy = "Administrador")]
+    [HttpDelete("{id:int}/excluir")]
+    public async Task<ActionResult<RetroGamesResponseApiModel>> ExcluirAsync(int id)
+    {
+        await _service.ExcluirAsync(id);
+        return Ok(new RetroGamesResponseApiModel(ResponseCodes.SUCESSO.Code));
     }}

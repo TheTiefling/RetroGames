@@ -17,7 +17,6 @@ public sealed class AutenticacaoController : ControllerBase
 
     [AllowAnonymous]
     [HttpPost("cadastrar")]
-    [HttpPost("cadastro")]
     public async Task<ActionResult<RetroGamesResponseApiModel<UsuarioAutenticadoResponseApiModel>>> CadastroAsync(CadastroClienteRequestApiModel request)
     {
         var usuario = await _service.CadastrarAsync(request.Nome, request.Email, request.Senha);

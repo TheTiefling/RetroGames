@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { ListaDesejosContext } from './contextosInternos'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 const CHAVE_ARMAZENAMENTO = 'retrogames:lista-desejos:v1'
-const ListaDesejosContext = createContext(null)
 
 function lerListaSalva() {
   try {
@@ -21,8 +21,8 @@ function normalizarJogo(jogo) {
 
   const generos = Array.isArray(jogo.generos)
     ? jogo.generos
-        .map((genero) => typeof genero === 'string' ? genero : genero?.nome)
-        .filter((genero) => typeof genero === 'string' && genero.trim())
+      .map(genero => typeof genero === 'string' ? genero : genero?.nome)
+      .filter(genero => typeof genero === 'string' && genero.trim())
     : []
 
   return {
@@ -48,36 +48,34 @@ export function ListaDesejosProvider({ children }) {
     }
   }, [jogos])
 
-  function adicionar(jogo) {
+  const adicionar = useCallback(jogo => {
     const novoJogo = normalizarJogo(jogo)
-    setJogos((atuais) => atuais.some((item) => item.id === novoJogo.id)
+    setJogos(atuais => atuais.some(item => item.id === novoJogo.id)
       ? atuais
       : [novoJogo, ...atuais])
-  }
+  }, [])
 
-  function remover(id) {
+  const remover = useCallback(id => {
     const idNumerico = Number(id)
-    setJogos((atuais) => atuais.filter((item) => item.id !== idNumerico))
-  }
+    setJogos(atuais => atuais.filter(item => item.id !== idNumerico))
+  }, [])
 
-  function alternar(jogo) {
+  const alternar = useCallback(jogo => {
     const id = Number(jogo?.id)
-    setJogos((atuais) => {
-      if (atuais.some((item) => item.id === id)) {
-        return atuais.filter((item) => item.id !== id)
+    setJogos(atuais => {
+      if (atuais.some(item => item.id === id)) {
+        return atuais.filter(item => item.id !== id)
       }
       return [normalizarJogo(jogo), ...atuais]
     })
-  }
+  }, [])
 
-  function contem(id) {
+  const contem = useCallback(id => {
     const idNumerico = Number(id)
-    return jogos.some((item) => item.id === idNumerico)
-  }
+    return jogos.some(item => item.id === idNumerico)
+  }, [jogos])
 
-  function limpar() {
-    setJogos([])
-  }
+  const limpar = useCallback(() => setJogos([]), [])
 
   const valor = useMemo(() => ({
     jogos,
@@ -87,19 +85,7 @@ export function ListaDesejosProvider({ children }) {
     alternar,
     contem,
     limpar
-  }), [jogos])
+  }), [jogos, adicionar, remover, alternar, contem, limpar])
 
-  return (
-    <ListaDesejosContext.Provider value={valor}>
-      {children}
-    </ListaDesejosContext.Provider>
-  )
-}
-
-export function useListaDesejos() {
-  const contexto = useContext(ListaDesejosContext)
-  if (!contexto) {
-    throw new Error('useListaDesejos deve ser usado dentro de ListaDesejosProvider.')
-  }
-  return contexto
+  return <ListaDesejosContext.Provider value={valor}>{children}</ListaDesejosContext.Provider>
 }

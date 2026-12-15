@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import CardJogo from '../../components/CardJogo'
-import { useListaDesejos } from '../../contexts/ListaDesejosContext'
+import { useListaDesejos } from '../../contexts/useListaDesejos'
 
 function ListaDesejos() {
   const { jogos, limpar } = useListaDesejos()

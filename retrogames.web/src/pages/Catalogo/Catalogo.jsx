@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   jogoApi,
@@ -24,52 +24,65 @@ function Catalogo() {
   const idGenero = searchParams.get('idGenero') || ''
   const pagina = Math.max(1, Number(searchParams.get('pagina')) || 1)
 
-  const [buscaInput, setBuscaInput] = useState(busca)
-  const [plataformas, setPlataformas] = useState([])
-  const [generos, setGeneros] = useState([])
-  const [jogos, setJogos] = useState([])
-  const [totalPaginas, setTotalPaginas] = useState(0)
+  const buscaInputRef = useRef(null)
+  const [resultadoFiltros, setResultadoFiltros] = useState({
+    tentativa: -1,
+    plataformas: [],
+    generos: [],
+    erro: ''
+  })
+  const [resultadoJogos, setResultadoJogos] = useState({
+    chave: '',
+    tentativa: -1,
+    jogos: [],
+    totalPaginas: 0,
+    erro: ''
+  })
 
-  const [carregandoFiltros, setCarregandoFiltros] = useState(true)
-  const [carregandoJogos, setCarregandoJogos] = useState(true)
-  const [erroFiltros, setErroFiltros] = useState('')
-  const [erroJogos, setErroJogos] = useState('')
 
   const [tentativaFiltros, setTentativaFiltros] = useState(0)
   const [tentativaJogos, setTentativaJogos] = useState(0)
 
-  useEffect(() => {
-    setBuscaInput(busca)
-  }, [busca])
+  const chaveConsulta = JSON.stringify([busca, idPlataforma, idGenero, pagina])
 
   useEffect(() => {
+    let ativo = true
+
     async function carregarFiltros() {
-      setCarregandoFiltros(true)
-      setErroFiltros('')
-
       try {
         const [listaPlataformas, listaGeneros] = await Promise.all([
           plataformaApi.listar(),
           generoApi.listar()
         ])
 
-        setPlataformas(listaPlataformas)
-        setGeneros(listaGeneros)
+        if (ativo) {
+          setResultadoFiltros({
+            tentativa: tentativaFiltros,
+            plataformas: listaPlataformas,
+            generos: listaGeneros,
+            erro: ''
+          })
+        }
       } catch (erroApi) {
-        setErroFiltros(obterMensagemErro(erroApi))
-      } finally {
-        setCarregandoFiltros(false)
+        if (ativo) {
+          setResultadoFiltros({
+            tentativa: tentativaFiltros,
+            plataformas: [],
+            generos: [],
+            erro: obterMensagemErro(erroApi)
+          })
+        }
       }
     }
 
     carregarFiltros()
+    return () => { ativo = false }
   }, [tentativaFiltros])
 
   useEffect(() => {
-    async function carregarJogos() {
-      setCarregandoJogos(true)
-      setErroJogos('')
+    let ativo = true
 
+    async function carregarJogos() {
       try {
         const resultado = await jogoApi.listar({
           Busca: busca || undefined,
@@ -79,25 +92,42 @@ function Catalogo() {
           TamanhoPagina: TAMANHO_PAGINA
         })
 
-        setJogos(resultado.itens || [])
-        setTotalPaginas(resultado.totalPaginas || 0)
+        if (ativo) {
+          setResultadoJogos({
+            chave: chaveConsulta,
+            tentativa: tentativaJogos,
+            jogos: resultado.itens || [],
+            totalPaginas: resultado.totalPaginas || 0,
+            erro: ''
+          })
+        }
       } catch (erroApi) {
-        setJogos([])
-        setTotalPaginas(0)
-        setErroJogos(obterMensagemErro(erroApi))
-      } finally {
-        setCarregandoJogos(false)
+        if (ativo) {
+          setResultadoJogos({
+            chave: chaveConsulta,
+            tentativa: tentativaJogos,
+            jogos: [],
+            totalPaginas: 0,
+            erro: obterMensagemErro(erroApi)
+          })
+        }
       }
     }
 
     carregarJogos()
-  }, [
-    busca,
-    idPlataforma,
-    idGenero,
-    pagina,
-    tentativaJogos
-  ])
+    return () => { ativo = false }
+  }, [chaveConsulta, busca, idPlataforma, idGenero, pagina, tentativaJogos])
+
+  const carregandoFiltros = resultadoFiltros.tentativa !== tentativaFiltros
+  const plataformas = carregandoFiltros ? [] : resultadoFiltros.plataformas
+  const generos = carregandoFiltros ? [] : resultadoFiltros.generos
+  const erroFiltros = carregandoFiltros ? '' : resultadoFiltros.erro
+
+  const carregandoJogos = resultadoJogos.chave !== chaveConsulta
+    || resultadoJogos.tentativa !== tentativaJogos
+  const jogos = carregandoJogos ? [] : resultadoJogos.jogos
+  const totalPaginas = carregandoJogos ? 0 : resultadoJogos.totalPaginas
+  const erroJogos = carregandoJogos ? '' : resultadoJogos.erro
 
   function atualizarFiltro(nome, valor) {
     const novosParametros = new URLSearchParams(searchParams)
@@ -114,7 +144,7 @@ function Catalogo() {
 
   function pesquisar(evento) {
     evento.preventDefault()
-    atualizarFiltro('busca', buscaInput.trim())
+    atualizarFiltro('busca', buscaInputRef.current?.value.trim() || '')
   }
 
   function mudarPagina(novaPagina) {
@@ -159,8 +189,9 @@ function Catalogo() {
                   type="search"
                   className="form-control"
                   placeholder="Digite o nome do jogo..."
-                  value={buscaInput}
-                  onChange={(evento) => setBuscaInput(evento.target.value)}
+                  key={busca}
+                  defaultValue={busca}
+                  ref={buscaInputRef}
                 />
               </div>
 
@@ -217,7 +248,7 @@ function Catalogo() {
                   type="button"
                   className="btn btn-outline-secondary ms-2"
                   onClick={() => {
-                    setBuscaInput('')
+                    if (buscaInputRef.current) buscaInputRef.current.value = ''
                     setSearchParams({})
                   }}
                 >

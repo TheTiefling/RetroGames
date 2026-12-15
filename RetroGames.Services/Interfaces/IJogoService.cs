@@ -19,4 +19,7 @@ public interface IJogoService
     Task<Jogo> AlterarAsync(Jogo jogo, List<int> idsGeneros);
 
     Task DesativarAsync(int id);
+    Task AtivarAsync(int id);
+
+    Task ExcluirAsync(int id);
 }

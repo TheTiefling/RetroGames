@@ -21,7 +21,6 @@ public sealed class AutenticacaoService : IAutenticacaoService
     public async Task<Usuario?> AutenticarAsync(string email, string senha)
     {
         var usuario = await _repository.BuscarPorEmailAsync(email.Trim());
-
         if (usuario is null || !usuario.Ativo)
             return null;
 
@@ -36,17 +35,13 @@ public sealed class AutenticacaoService : IAutenticacaoService
             : null;
     }
 
-    public async Task<Usuario> CadastrarAsync(
-        string nome,
-        string email,
-        string senha)
+    public async Task<Usuario> CadastrarAsync(string nome, string email, string senha)
     {
         nome = nome.Trim();
         email = email.Trim().ToLowerInvariant();
 
         if (await _repository.BuscarPorEmailAsync(email) is not null)
-            throw new BusinessRuleException(
-                BusinessErrors.EMAIL_JA_CADASTRADO);
+            throw new BusinessRuleException(BusinessErrors.EMAIL_JA_CADASTRADO);
 
         var usuario = new Usuario
         {
@@ -56,7 +51,6 @@ public sealed class AutenticacaoService : IAutenticacaoService
             DataCadastro = DateTime.UtcNow,
             IdPerfil = Perfis.IdCliente
         };
-
         usuario.SenhaHash = _passwordHasher.HashPassword(usuario, senha);
 
         try
@@ -66,50 +60,34 @@ public sealed class AutenticacaoService : IAutenticacaoService
         }
         catch (RegistroDuplicadoException)
         {
-            throw new BusinessRuleException(
-                BusinessErrors.EMAIL_JA_CADASTRADO);
+            throw new BusinessRuleException(BusinessErrors.EMAIL_JA_CADASTRADO);
         }
     }
 
-    public async Task GarantirAdministradorInicialAsync(
-        string email,
-        string senha,
-        string nome = "Administrador")
+    public async Task GarantirAdministradorInicialAsync(string email, string senha, string nome = "Administrador")
     {
         if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("O e-mail do administrador Ã© obrigatÃ³rio.");
-
+            throw new ArgumentException("O e-mail do administrador é obrigatório.", nameof(email));
         if (string.IsNullOrWhiteSpace(senha))
-            throw new ArgumentException("A senha do administrador Ã© obrigatÃ³ria.");
+            throw new ArgumentException("A senha do administrador é obrigatória.", nameof(senha));
 
         await _repository.GarantirPerfisAsync();
-
         if (await _repository.ExisteAdministradorAsync())
             return;
 
         email = email.Trim().ToLowerInvariant();
-
         if (await _repository.BuscarPorEmailAsync(email) is not null)
-        {
-            throw new InvalidOperationException(
-                "O e-mail configurado para o administrador jÃ¡ pertence a outro usuÃ¡rio.");
-        }
+            throw new InvalidOperationException("O e-mail configurado para o administrador já pertence a outro usuário.");
 
         var administrador = new Usuario
         {
-            Nome = string.IsNullOrWhiteSpace(nome)
-                ? "Administrador"
-                : nome.Trim(),
+            Nome = string.IsNullOrWhiteSpace(nome) ? "Administrador" : nome.Trim(),
             Email = email,
             Ativo = true,
             DataCadastro = DateTime.UtcNow,
             IdPerfil = Perfis.IdAdministrador
         };
-
-        administrador.SenhaHash = _passwordHasher.HashPassword(
-            administrador,
-            senha);
-
+        administrador.SenhaHash = _passwordHasher.HashPassword(administrador, senha);
         await _repository.InserirAsync(administrador);
     }
 }

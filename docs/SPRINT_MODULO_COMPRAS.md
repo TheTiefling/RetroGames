@@ -1,109 +1,62 @@
-# Registro retrospectivo — Sprint do Módulo de Compras
+# Sprint — Módulo de Compras e versão completa (C01–C08)
 
 ## Objetivo
 
-Transformar o catálogo RetroGames em uma loja, permitindo cadastro de clientes, organização de itens em um carrinho, finalização de compras e consulta dos pedidos realizados.
+Entregar o fluxo de loja do RetroGames: cadastro de cliente, carrinho, finalização, consulta e detalhe de pedidos, gestão administrativa de pedidos e manutenção de gêneros.
 
-Este documento foi elaborado retrospectivamente a partir do desafio acadêmico, do código presente na branch `main`, dos testes versionados e do histórico de commits. O GitHub Projects foi organizado após a implementação; portanto, este registro não representa um quadro acompanhado desde o primeiro dia.
+## Escopo
 
-## Escopo previsto
+| Código | História | Camadas e telas |
+|---|---|---|
+| C01 | Como visitante, quero criar uma conta Cliente para realizar compras. | `AutenticacaoController`, `AutenticacaoService`, validador, tela `/cadastro`. |
+| C02 | Como cliente autenticado, quero acessar Carrinho e Meus pedidos sem ver Administração. | `AutenticacaoContext`, `Layout`, `RotaProtegida`. |
+| C03 | Como cliente, quero montar e alterar meu carrinho antes de comprar. | `CarrinhoContext`, `Carrinho`, `localStorage`. |
+| C04 | Como cliente autenticado, quero finalizar o pedido com preço e estoque verificados pelo servidor. | `PedidoController`, `PedidoService`, repositories de pedido/itens/jogos. |
+| C05 | Como cliente, quero consultar meus pedidos mais recentes. | `GET /api/Pedido/meus`, `MeusPedidos`. |
+| C06 | Como cliente ou administrador, quero consultar os detalhes de um pedido autorizado. | `GET /api/Pedido/{id}`, `PedidoService.BuscarPorIdAsync`, `DetalhePedido`. |
+| C07 | Como administrador, quero listar pedidos, filtrar por situação e atualizar sua situação. | `GET /api/Pedido`, `PUT /api/Pedido/{id}/situacao`, `GET /api/SituacaoPedido`, tela `/admin/pedidos`. |
+| C08 | Como administrador, quero incluir, alterar e excluir gêneros do catálogo. | CRUD `/api/Genero`, `GeneroService`, `GeneroRepository`, tela `/admin/generos`. |
 
-A versão básica do desafio contempla:
+## Regras e critérios de aceite
 
-- **C01 — Cadastro de cliente**
-- **C02 — Menu conforme perfil de usuário**
-- **C03 — Carrinho de compras**
-- **C04 — Finalização da compra**
-- **C05 — Meus pedidos**
+Os critérios de aceite oficiais C01–C08, códigos HTTP e códigos de negócio estão consolidados em `docs/ESPECIFICACAO_TECNICA.md` e `AGENTS.md`. Em particular:
 
-## Evidências por requisito
+- Pedido sem sessão: 401, código 4.
+- Pedido vazio ou quantidade inválida: 400, código 3.
+- Jogo inexistente/inativo: 400, código 110.
+- Estoque insuficiente: 409, código 111.
+- Pedido inexistente: 404, código 109.
+- Pedido de outro cliente: 403, código 113.
+- Situação inexistente: 404, código 112.
+- Gênero duplicado: 409, código 107.
+- Gênero associado a jogos: 409, código 108.
 
-### C01 — Cadastro de cliente
+## Banco
 
-**Implementação encontrada:**
-- Endpoint de cadastro em `RetroGames.WebApi/Controllers/AutenticacaoController.cs`.
-- Validação de nome, e-mail e senha em `RetroGames.WebApi/Validators/CadastroClienteRequestValidator.cs`.
-- Criação de usuário com perfil Cliente e hash de senha em `RetroGames.Services/Implementations/AutenticacaoService.cs`.
-- Formulário de cadastro em `retrogames.web/src/pages/Autenticacao/Cadastro.jsx`.
-- Sessão por cookie criada após cadastro.
+Os scripts estão em `database/` e podem ser executados novamente sem apagar o banco:
 
-**Resultado da inspeção:** implementação presente no código. Não foram encontrados testes automatizados específicos de cadastro/autenticação no arquivo de testes atual.
+1. `01_criar_banco.sql` — estrutura de catálogo, usuário e relações.
+2. `02_modulo_compras.sql` — situação, pedido e item de pedido.
+3. `03_dados_iniciais.sql` — perfis, condições, plataformas, gêneros e jogos de exemplo.
+4. `04_utf8mb4.sql` — normalização de charset de tabelas existentes.
 
-### C02 — Menu conforme perfil de usuário
+Não há usuário nem senha real no seed; o administrador inicial é criado pelo hosted service usando `.env`.
 
-**Implementação encontrada:**
-- O contexto de autenticação mantém os dados do usuário e expõe o perfil e a propriedade `ehAdministrador`.
-- Para usuários autenticados, o layout apresenta Carrinho e Meus pedidos.
-- O layout não apresenta entrada de Administração para o cliente.
+## Testes
 
-**Resultado da inspeção:** os critérios específicos do desafio para o menu do cliente estão atendidos: Carrinho e Meus pedidos são apresentados, e Administração não aparece. O enunciado C02 não exige explicitamente a criação de uma área administrativa visível no frontend. A Issue [#2](https://github.com/TheTiefling/RetroGames/issues/2) registra a análise e foi concluída.
+A suíte inclui testes com xUnit v3 e Moq para `PedidoService`, `PlataformaService`, `JogoService`, `GeneroService` e `CondicaoJogoService`, além dos validadores de pedido e de jogo. Os testes unitários não conectam ao MySQL. O fluxo de compra e a transação também precisam ser testados no banco do ambiente real.
 
-### C03 — Carrinho de compras
+## Registro de processo
 
-**Implementação encontrada:**
-- Estado do carrinho em React Context.
-- Persistência no `localStorage`.
-- Adição, alteração de quantidade e remoção de itens.
-- Validação local de quantidade e estoque.
-- Tela de carrinho com total e ação de finalização.
+A organização anterior do quadro de Sprint ocorreu retrospectivamente, após parte da implementação. Este documento registra o escopo técnico consolidado, mas não afirma que o quadro foi movimentado continuamente nem que o professor teve acesso desde o primeiro dia. Essa pendência histórica deve ser registrada com transparência no quadro e não pode ser corrigida retroativamente por documentação.
 
-**Resultado da inspeção:** implementação presente. O servidor faz nova validação de preço e estoque na finalização; os valores armazenados no navegador não são a fonte de autoridade da compra.
+## Checklist de validação da entrega
 
-### C04 — Finalização da compra
-
-**Implementação encontrada:**
-- Endpoint protegido por autenticação em `RetroGames.WebApi/Controllers/PedidoController.cs`.
-- Validação de pedido e quantidades em `RetroGames.WebApi/Validators/PedidoRequestValidator.cs`.
-- Verificação de jogo ativo e estoque, cálculo do total pelo preço consultado no banco, situação inicial Pendente e data UTC em `RetroGames.Services/Implementations/PedidoService.cs`.
-- Uso de `TransactionScope` para agrupar baixa de estoque, criação do pedido e gravação dos itens.
-- Erros de negócio 110 (jogo indisponível) e 111 (estoque insuficiente) em `RetroGames.Services/BusinessErrors.cs`.
-- Testes unitários para caminhos de sucesso e falha do serviço.
-
-**Resultado da inspeção:** implementação presente no código. Os testes unitários simulam os repositórios; eles não substituem um teste de integração com MySQL para comprovar comportamento transacional real em todas as falhas.
-
-### C05 — Meus pedidos
-
-**Implementação encontrada:**
-- Endpoint autenticado `GET /api/Pedido/meus`.
-- Consulta de pedidos filtrada pelo identificador do usuário autenticado e ordenada do mais recente para o mais antigo.
-- Exibição de data, situação, total e itens em `retrogames.web/src/pages/Compras/MeusPedidos.jsx`.
-
-**Resultado da inspeção:** implementação presente no código e vinculada ao usuário da sessão.
-
-## Testes e validações
-
-O arquivo `RetroGames.WebApi.UnitTests/UnitTest1.cs` contém 10 testes automatizados:
-- 8 testes de `PedidoService`, incluindo sucesso, jogo indisponível, estoque insuficiente, falha na baixa condicional, quantidade inválida, lista vazia e consulta dos pedidos do usuário.
-- 2 testes do validador do pedido, cobrindo quantidade acima de dez e pedido sem itens.
-
-O histórico de trabalho do projeto registra builds de backend e frontend aprovados e o usuário relatou o teste manual do fluxo cadastro → carrinho → compra → Meus pedidos. Esta documentação não representa uma nova execução desses comandos.
-
-## Commits relacionados
-
-- [12c39d0 — Implementa módulo de compras e fluxo de autenticação](https://github.com/TheTiefling/RetroGames/commit/12c39d030c0bfac67ba42fad2cb8db12b5ea612b)
-- [ba2dfa1 — Adiciona lista de desejos](https://github.com/TheTiefling/RetroGames/commit/ba2dfa104fd292fdf06b4bd2a707132a18aec900)
-
-## Melhoria adicional — Lista de Desejos
-
-A Lista de Desejos foi desenvolvida depois do escopo básico de compras e deve ser apresentada como melhoria adicional, não como requisito C01–C05.
-
-**Funcionalidades encontradas:**
-- Adicionar/remover jogos pela interface do catálogo e detalhes.
-- Página própria para consultar os jogos salvos.
-- Contador no menu.
-- Prevenção de duplicidade.
-- Persistência via `localStorage`.
-
-**Limite técnico:** os dados ficam no navegador utilizado; não há sincronização entre dispositivos ou navegadores, nem persistência no servidor.
-
-A documentação funcional está em [FUNCIONALIDADE_LISTA_DE_DESEJOS.md](FUNCIONALIDADE_LISTA_DE_DESEJOS.md). O build de produção do frontend foi reportado como aprovado. Conforme confirmação do responsável pelo projeto, o fluxo também foi testado manualmente no navegador e está funcional.
-
-## Situação do encerramento
-
-Os requisitos C01 a C05 foram registrados em Issues e marcados como concluídos após a conferência do escopo e do código. A revisão retrospectiva da Sprint também foi registrada na [Issue #7](https://github.com/TheTiefling/RetroGames/issues/7).
-
-Permanecem somente verificações que dependem de interação fora desta integração:
-
-1. **GitHub Projects:** as Issues #1 a #7 foram criadas no repositório, mas ainda precisam ser adicionadas ao quadro Projects v2 pela interface do GitHub. A integração disponível nesta conversa não oferece operação para adicionar itens a esse quadro.
-2. **Acesso do professor:** o quadro e o repositório privado precisam receber permissões de leitura separadamente. A conta/usuário GitHub do professor não foi informado e não há, nesta integração, operação para enviar convites de colaborador. Não tornar o repositório público como alternativa.
-
+- [ ] `dotnet restore RetroGames.slnx`.
+- [ ] `dotnet test RetroGames.slnx`.
+- [ ] `npm ci`, `npm run lint` e `npm run build` em `retrogames.web`.
+- [ ] SQL executado em ordem em uma cópia segura do banco de teste.
+- [ ] Teste manual com cliente e administrador em Linux.
+- [ ] Verificação de 401, 403, 404, 409 e dos códigos de negócio.
+- [ ] Teste visual em 360 px e 1366 px.
+- [ ] Confirmação de acentos e caracteres especiais em catálogo, formulários e mensagens.

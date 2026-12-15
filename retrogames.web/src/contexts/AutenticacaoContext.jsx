@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import api from '../api/api'
+import { AutenticacaoContext } from './contextosInternos'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { autenticacaoApi } from '../api/servicos'
 
-const AutenticacaoContext = createContext(null)
 
 export function AutenticacaoProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
@@ -11,28 +11,35 @@ export function AutenticacaoProvider({ children }) {
     let ativo = true
     const expirada = () => { if (ativo) setUsuario(null) }
     window.addEventListener('sessao:expirada', expirada)
-    api.get('/Autenticacao/eu')
-      .then(resposta => { if (ativo) setUsuario(resposta.data?.data ?? null) })
+    autenticacaoApi.usuarioAtual()
+      .then(dados => { if (ativo) setUsuario(dados) })
       .catch(() => { if (ativo) setUsuario(null) })
       .finally(() => { if (ativo) setCarregando(false) })
-    return () => { ativo = false; window.removeEventListener('sessao:expirada', expirada) }
+    return () => {
+      ativo = false
+      window.removeEventListener('sessao:expirada', expirada)
+    }
   }, [])
 
-  async function entrar(credenciais) {
-    const resposta = await api.post('/Autenticacao/login', credenciais)
-    setUsuario(resposta.data.data)
-    return resposta.data.data
-  }
+  const entrar = useCallback(async credenciais => {
+    const dados = await autenticacaoApi.entrar(credenciais)
+    setUsuario(dados)
+    return dados
+  }, [])
 
-  async function cadastrar(dados) {
-    const resposta = await api.post('/Autenticacao/cadastrar', dados)
-    setUsuario(resposta.data.data)
-    return resposta.data.data
-  }
+  const cadastrar = useCallback(async dadosCadastro => {
+    const dados = await autenticacaoApi.cadastrar(dadosCadastro)
+    setUsuario(dados)
+    return dados
+  }, [])
 
-  async function sair() {
-    try { await api.post('/Autenticacao/logout') } finally { setUsuario(null) }
-  }
+  const sair = useCallback(async () => {
+    try {
+      await autenticacaoApi.sair()
+    } finally {
+      setUsuario(null)
+    }
+  }, [])
 
   const valor = useMemo(() => ({
     usuario,
@@ -42,13 +49,7 @@ export function AutenticacaoProvider({ children }) {
     entrar,
     cadastrar,
     sair
-  }), [usuario, carregando])
+  }), [usuario, carregando, entrar, cadastrar, sair])
 
   return <AutenticacaoContext.Provider value={valor}>{children}</AutenticacaoContext.Provider>
-}
-
-export function useAutenticacao() {
-  const contexto = useContext(AutenticacaoContext)
-  if (!contexto) throw new Error('useAutenticacao deve ser usado dentro de AutenticacaoProvider.')
-  return contexto
 }

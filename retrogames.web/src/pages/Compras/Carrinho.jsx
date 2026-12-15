@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useCarrinho } from '../../contexts/CarrinhoContext'
+import { useCarrinho } from '../../contexts/useCarrinho'
 import { pedidoApi } from '../../api/servicos'
 import { obterMensagemErro } from '../../api/erros'
 import { formatarPreco } from '../../lib/formato'
