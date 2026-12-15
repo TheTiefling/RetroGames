@@ -11,7 +11,8 @@ retrogames.web/dist/
 
 # Segredos e ambiente local
 .env
-.env.*.local
+.env.*
+!.env.example
 
 # Backups e logs
 Backup_RetroGames_*/
@@ -24,3 +25,9 @@ Thumbs.db
 # Backups locais de recuperacao (nao versionar)
 Backup*/
 RetroGames_Backups*/
+*_BACKUP_*/
+*.bak
+*.bak.*
+*.bak_*
+*.backup
+*.backup.*

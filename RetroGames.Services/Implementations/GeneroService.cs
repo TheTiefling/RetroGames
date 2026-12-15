@@ -58,6 +58,14 @@ public sealed class GeneroService : IGeneroService
             throw new BusinessRuleException(BusinessErrors.GENERO_NAO_ENCONTRADO);
         if (await _repositorio.JogoGenero.PossuiGeneroAsync(id))
             throw new BusinessRuleException(BusinessErrors.GENERO_POSSUI_JOGOS);
-        await _repositorio.Genero.ExcluirAsync(id);
+        try
+        {
+            await _repositorio.Genero.ExcluirAsync(id);
+        }
+        catch (RegistroEmUsoException)
+        {
+            // Um vínculo pode ter sido criado depois da consulta PossuiGeneroAsync.
+            throw new BusinessRuleException(BusinessErrors.GENERO_POSSUI_JOGOS);
+        }
     }
 }

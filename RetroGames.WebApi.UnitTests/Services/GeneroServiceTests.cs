@@ -118,4 +118,20 @@ public sealed class GeneroServiceTests
         await c.Service.ExcluirAsync(4);
         c.Generos.Verify(x => x.ExcluirAsync(4), Times.Once);
     }
+
+    [Fact]
+    public async Task Excluir_ReferenciaCriadaDuranteOperacao_LancaErro108()
+    {
+        var c = CriarCenario();
+        c.Generos.Setup(x => x.BuscarPorIdAsync(4))
+            .ReturnsAsync(new Genero { Id = 4, Nome = "RPG" });
+        c.Vinculos.Setup(x => x.PossuiGeneroAsync(4)).ReturnsAsync(false);
+        c.Generos.Setup(x => x.ExcluirAsync(4))
+            .ThrowsAsync(new RegistroEmUsoException(new Exception("FK")));
+
+        var erro = await Assert.ThrowsAsync<BusinessRuleException>(
+            () => c.Service.ExcluirAsync(4));
+
+        Assert.Equal(108, erro.Erro.Code);
+    }
 }

@@ -1,3 +1,4 @@
+using MySqlConnector;
 using RetroGames.Model.Model;
 
 namespace RetroGames.Repository;
@@ -68,6 +69,13 @@ public sealed class GeneroRepository : RepositoryBase, IGeneroRepository
         await using var conexao = await AbrirConexaoAsync();
         await using var comando = CriarComando(sql, conexao);
         AdicionarParametro(comando, "@id", id);
-        await comando.ExecuteNonQueryAsync();
+        try
+        {
+            await comando.ExecuteNonQueryAsync();
+        }
+        catch (MySqlException ex) when (ex.Number == 1451)
+        {
+            throw new RegistroEmUsoException(ex);
+        }
     }
 }

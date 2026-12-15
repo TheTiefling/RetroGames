@@ -36,7 +36,9 @@ Dados fixos: perfis 1 Administrador e 2 Cliente; condições 1 Novo, 2 Usado e 3
 - Plataforma e condição devem existir.
 - Pelo menos um gênero válido.
 - A listagem pública não apresenta jogos inativos. `IncluirInativos` somente tem efeito para administrador.
-- A exclusão do jogo é desativação lógica (`st_ativo = 0`).
+- `DELETE /api/Jogo/{id}` mantém a exclusão lógica (`st_ativo = 0`) prevista na especificação original, preservando o registro e seu histórico.
+- `PUT /api/Jogo/{id}/ativar` é uma extensão administrativa que reativa um jogo inativo.
+- `DELETE /api/Jogo/{id}/excluir` é uma extensão administrativa de exclusão física, permitida somente quando não há itens em `tb_item_pedido`. A operação remove primeiro os vínculos de gênero e depois o jogo, dentro de transação. Se houver histórico ou uma FK concorrente, retorna HTTP 409 / código 114 (`JOGO_POSSUI_PEDIDOS`).
 - Plataforma associada a jogos não pode ser excluída.
 
 ### Cadastro e autenticação
@@ -77,7 +79,11 @@ Dados fixos: perfis 1 Administrador e 2 Cliente; condições 1 Novo, 2 Usado e 3
 | GET | `/api/Autenticacao/eu` | Autenticado |
 | GET | `/api/Jogo` | Público; inativos só para administrador |
 | GET | `/api/Jogo/{id}` | Público; inativos só para administrador |
-| POST / PUT / DELETE | `/api/Jogo`, `/api/Jogo/{id}` | Administrador |
+| POST | `/api/Jogo` | Administrador |
+| PUT | `/api/Jogo/{id}` | Administrador |
+| DELETE | `/api/Jogo/{id}` (desativação lógica) | Administrador |
+| PUT | `/api/Jogo/{id}/ativar` (reativação) | Administrador |
+| DELETE | `/api/Jogo/{id}/excluir` (exclusão permanente protegida) | Administrador |
 | GET | `/api/Plataforma`, `/api/Plataforma/{id}` | Público |
 | POST / PUT / DELETE | `/api/Plataforma`, `/api/Plataforma/{id}` | Administrador |
 | GET | `/api/Genero`, `/api/Genero/{id}` | Público |
@@ -110,6 +116,7 @@ As respostas preservam o envelope com `responseCode`, `data` e `errorMessage`.
 | 111 | `ESTOQUE_INSUFICIENTE` | 409 | Estoque insuficiente. |
 | 112 | `SITUACAO_NAO_ENCONTRADA` | 404 | Situação de pedido não encontrada. |
 | 113 | `PEDIDO_DE_OUTRO_USUARIO` | 403 | Você não tem acesso a este pedido. |
+| 114 | `JOGO_POSSUI_PEDIDOS` | 409 | Não é possível excluir: este jogo possui pedidos associados. |
 
 Autenticação e validação: 401 código 4; 403 de autorização de política código 5; 400 de ModelState código 3.
 
@@ -138,6 +145,8 @@ O projeto contém testes com xUnit v3 e Moq para `PedidoService`, `PlataformaSer
 | C06 Detalhe | `PedidoController`, `PedidoService.BuscarPorIdAsync`, `DetalhePedido` |
 | C07 Gestão | `PedidoController`, `PedidoService.ListarTodosAsync/AlterarSituacaoAsync`, `SituacaoPedidoController`, `PedidosAdmin` |
 | C08 Gêneros | `GeneroController`, `GeneroService`, `GeneroRepository`, `Generos` |
+
+A reativação e a exclusão permanente protegida de jogos são extensões administrativas adicionais, cobertas por `JogoServiceTests`; não substituem a exclusão lógica do requisito original.
 
 ## 8. Inicialização
 

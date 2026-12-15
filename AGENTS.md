@@ -35,7 +35,9 @@ Manter o RetroGames como uma loja de jogos retrô com catálogo público, contas
 | `POST /api/Autenticacao/logout` | Usuário logado |
 | `GET /api/Autenticacao/eu` | Usuário logado |
 | `GET /api/Jogo`, `GET /api/Jogo/{id}` | Público; inativos somente são retornados quando solicitado por administrador |
-| `POST /api/Jogo`, `PUT /api/Jogo/{id}`, `DELETE /api/Jogo/{id}` | Administrador |
+| `POST /api/Jogo`, `PUT /api/Jogo/{id}`, `DELETE /api/Jogo/{id}` (desativação lógica) | Administrador |
+| `PUT /api/Jogo/{id}/ativar` | Administrador |
+| `DELETE /api/Jogo/{id}/excluir` (exclusão permanente protegida) | Administrador |
 | `GET /api/Plataforma`, `GET /api/Plataforma/{id}` | Público |
 | `POST /api/Plataforma`, `PUT /api/Plataforma/{id}`, `DELETE /api/Plataforma/{id}` | Administrador |
 | `GET /api/Genero`, `GET /api/Genero/{id}` | Público |
@@ -54,7 +56,9 @@ Todas as respostas HTTP da API devem manter o envelope `responseCode`, `data` (q
 - Listar, pesquisar, filtrar por plataforma/gênero, paginar e consultar detalhes.
 - Cadastro e edição de jogos exigem nome, ano de 1970 a 2100, preço maior que zero, estoque não negativo, plataforma, condição e ao menos um gênero.
 - Administrador pode consultar jogos ativos e inativos. Cliente/visitante nunca recebe jogos inativos.
-- Exclusão de jogo é desativação lógica para preservar histórico de pedidos.
+- `DELETE /api/Jogo/{id}` é desativação lógica (`st_ativo = 0`), conforme o requisito original, para preservar histórico de pedidos.
+- `PUT /api/Jogo/{id}/ativar` reativa jogo inativo e restaura sua visibilidade pública.
+- `DELETE /api/Jogo/{id}/excluir` é uma operação adicional de exclusão física: só pode ser concluída quando não houver itens em `tb_item_pedido`; a remoção dos vínculos `tb_jogo_genero` e do jogo ocorre em transação. Histórico existente ou uma FK concorrente resulta em HTTP 409 / código 114 (`JOGO_POSSUI_PEDIDOS`).
 - Uma plataforma não pode ser excluída enquanto possuir jogos.
 
 ### Cadastro, carrinho e compras
@@ -90,6 +94,7 @@ Todas as respostas HTTP da API devem manter o envelope `responseCode`, `data` (q
 | 111 | `ESTOQUE_INSUFICIENTE` | 409 | Estoque insuficiente. |
 | 112 | `SITUACAO_NAO_ENCONTRADA` | 404 | Situação de pedido não encontrada. |
 | 113 | `PEDIDO_DE_OUTRO_USUARIO` | 403 | Você não tem acesso a este pedido. |
+| 114 | `JOGO_POSSUI_PEDIDOS` | 409 | Não é possível excluir: este jogo possui pedidos associados. |
 
 Códigos HTTP de autenticação/validação: 401 código 4 (não autenticado), 403 código 5 (acesso negado) e 400 código 3 (ModelState inválido).
 
